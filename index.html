@@ -190,7 +190,6 @@
         <span class="section-tag">Encuéntranos</span>
         <h2>Visítanos o <em>escríbenos</em></h2>
         <p>📍 Calle de las Flores 12, Madrid</p>
-        <p>📞 <a href="tel:+34600000000">600 000 000</a></p>
         <p>📧 <a href="mailto:hola@floralbloom.es">hola@floralbloom.es</a></p>
         <p>🕐 Lun–Sáb: 10:00 – 20:00</p>
         <div class="redes">
@@ -230,7 +229,7 @@
       <div class="footer-logo">🌸 Floral Bloom</div>
       <p>Hecho con 💚 en Madrid · © 2026 Floral Bloom</p>
       <p class="footer-links">
-        <a href="#">Política de privacidad</a> · <a href="#">Aviso legal</a> · <a href="#">Cookies</a>
+        <a href="privacidad.html">Política de privacidad</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="cookies.html">Cookies</a>
       </p>
     </div>
   </footer>
@@ -249,12 +248,13 @@
         </div>
         <form class="modal-form" onsubmit="return false">
           <label>Correo electrónico
-            <input type="email" placeholder="tu@email.com" required>
+            <input type="email" id="loginEmail" placeholder="tu@email.com" required>
           </label>
           <label>Contraseña
-            <input type="password" placeholder="••••••••" required>
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
           </label>
-          <button type="submit" class="btn-modal" onclick="loginExito()">Entrar</button>
+          <p class="modal-error" id="loginError"></p>
+          <button type="submit" class="btn-modal" id="loginBtn" onclick="loginExito()">Entrar</button>
         </form>
         <p class="modal-switch">¿No tienes cuenta? <button onclick="cambiarPanel('registro')">Regístrate aquí</button></p>
       </div>
@@ -268,15 +268,16 @@
         </div>
         <form class="modal-form" onsubmit="return false">
           <label>Nombre completo
-            <input type="text" placeholder="Ana García" required>
+            <input type="text" id="registroNombre" placeholder="Ana García" required>
           </label>
           <label>Correo electrónico
-            <input type="email" placeholder="tu@email.com" required>
+            <input type="email" id="registroEmail" placeholder="tu@email.com" required>
           </label>
           <label>Contraseña
-            <input type="password" placeholder="Mínimo 8 caracteres" required>
+            <input type="password" id="registroPassword" placeholder="Mínimo 8 caracteres" minlength="8" required>
           </label>
-          <button type="submit" class="btn-modal" onclick="registroExito()">Crear cuenta</button>
+          <p class="modal-error" id="registroError"></p>
+          <button type="submit" class="btn-modal" id="registroBtn" onclick="registroExito()">Crear cuenta</button>
         </form>
         <p class="modal-switch">¿Ya tienes cuenta? <button onclick="cambiarPanel('login')">Inicia sesión</button></p>
       </div>
@@ -311,6 +312,7 @@
     <div class="flora-footer">Pedido seguro · se confirma por WhatsApp</div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>

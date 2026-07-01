@@ -1,3 +1,8 @@
+/* ===== SUPABASE ===== */
+const SUPABASE_URL = "https://tdhwfyiwwwiymurkshlm.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkaHdmeWl3d3dpeW11cmtzaGxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NzE4NTUsImV4cCI6MjA5ODI0Nzg1NX0.30ZNz9DrD3yVDNIkG58PCfkdNxUa54xjUkbn-XNs_98";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 /* ===== NAVBAR scroll ===== */
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
@@ -24,7 +29,7 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 revealEls.forEach(el => revealObserver.observe(el));
 
-/* ===== MODAL AUTH ===== */
+/* ===== MODAL AUTH (Supabase Auth) ===== */
 const overlay = document.getElementById('modalOverlay');
 let usuarioLogueado = false;
 
@@ -42,18 +47,60 @@ function cambiarPanel(nombre) {
   document.getElementById('panelRegistro').style.display = nombre === 'registro' ? '' : 'none';
   document.getElementById('panelExito').style.display    = nombre === 'exito'    ? '' : 'none';
 }
-function loginExito() {
+
+function traducirErrorAuth(mensaje) {
+  if (/Invalid login credentials/i.test(mensaje)) return 'Correo o contraseña incorrectos.';
+  if (/User already registered/i.test(mensaje))   return 'Ya existe una cuenta con ese correo.';
+  if (/Password should be at least/i.test(mensaje)) return 'La contraseña debe tener al menos 8 caracteres.';
+  if (/Unable to validate email address/i.test(mensaje)) return 'Ese correo no es válido.';
+  return 'Algo ha ido mal. Inténtalo de nuevo.';
+}
+
+async function loginExito() {
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const errEl    = document.getElementById('loginError');
+  const btn      = document.getElementById('loginBtn');
+  errEl.textContent = '';
+  btn.disabled = true;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+  btn.disabled = false;
+  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
+
   usuarioLogueado = true;
   actualizarNavAuth();
   document.getElementById('exitoTitulo').textContent = '¡Bienvenida/o de vuelta! 🌷';
   document.getElementById('exitoMsg').textContent    = 'Has iniciado sesión. Ahora pulsa "Encargar" en el ramo que quieras.';
   cambiarPanel('exito');
 }
-function registroExito() {
-  usuarioLogueado = true;
-  actualizarNavAuth();
+
+async function registroExito() {
+  const nombre   = document.getElementById('registroNombre').value.trim();
+  const email    = document.getElementById('registroEmail').value.trim();
+  const password = document.getElementById('registroPassword').value;
+  const errEl    = document.getElementById('registroError');
+  const btn      = document.getElementById('registroBtn');
+  errEl.textContent = '';
+  btn.disabled = true;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email, password,
+    options: { data: { full_name: nombre } }
+  });
+
+  btn.disabled = false;
+  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
+
   document.getElementById('exitoTitulo').textContent = '¡Cuenta creada! 🎉';
-  document.getElementById('exitoMsg').textContent    = 'Bienvenida/o a Floral Bloom. Ahora pulsa "Encargar" en el ramo que quieras.';
+  if (data.session) {
+    usuarioLogueado = true;
+    actualizarNavAuth();
+    document.getElementById('exitoMsg').textContent = 'Bienvenida/o a Floral Bloom. Ahora pulsa "Encargar" en el ramo que quieras.';
+  } else {
+    document.getElementById('exitoMsg').textContent = 'Te hemos enviado un correo para confirmar tu cuenta. Confírmalo y después inicia sesión.';
+  }
   cambiarPanel('exito');
 }
 
@@ -63,12 +110,21 @@ function actualizarNavAuth() {
     <button class="btn-outline" onclick="cerrarSesion()">Cerrar sesión</button>`;
 }
 
-function cerrarSesion() {
+async function cerrarSesion() {
+  await supabaseClient.auth.signOut();
   usuarioLogueado = false;
   const navAuth = document.querySelector('.nav-auth');
   navAuth.innerHTML = `<button class="btn-outline" onclick="abrirModal('login')">Iniciar sesión</button>
     <button class="btn-solid" onclick="abrirModal('registro')">Registrarse</button>`;
 }
+
+/* Restaura la sesión si ya había una activa (recarga de página) */
+supabaseClient.auth.getSession().then(({ data }) => {
+  if (data.session) {
+    usuarioLogueado = true;
+    actualizarNavAuth();
+  }
+});
 
 function encargar() {
   if (usuarioLogueado) {
@@ -102,8 +158,6 @@ window.encargar       = encargar;
     whatsapp: "34685695303",
     horario: { apertura: 10, cierre: 20 },
     diasCerrado: [0],
-    supabaseUrl: "https://tdhwfyiwwwiymurkshlm.supabase.co",
-    supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkaHdmeWl3d3dpeW11cmtzaGxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NzE4NTUsImV4cCI6MjA5ODI0Nzg1NX0.30ZNz9DrD3yVDNIkG58PCfkdNxUa54xjUkbn-XNs_98",
   };
 
   const $ = (id) => document.getElementById(id);
@@ -314,25 +368,15 @@ window.encargar       = encargar;
   }
 
   async function guardarPedido() {
-    if (CONFIG.supabaseUrl.includes("TU-PROYECTO")) return;
     try {
-      await fetch(`${CONFIG.supabaseUrl}/rest/v1/pedidos`, {
-        method: "POST",
-        headers: {
-          "apikey": CONFIG.supabaseAnonKey,
-          "Authorization": `Bearer ${CONFIG.supabaseAnonKey}`,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({
-          tipo: pedido.tipo || null, ocasion: pedido.ocasion || null,
-          flores: pedido.flores || null, colores: pedido.colores || null,
-          presupuesto: pedido.presupuesto || null, tarjeta: pedido.tarjeta || null,
-          detalle: pedido.detalle || null, modo: pedido.modo || null,
-          direccion: pedido.direccion || null, fecha: pedido.fecha || null,
-          hora: pedido.hora || null, nombre: pedido.nombre || null,
-          telefono: pedido.telefono || null
-        })
+      await supabaseClient.from("pedidos").insert({
+        tipo: pedido.tipo || null, ocasion: pedido.ocasion || null,
+        flores: pedido.flores || null, colores: pedido.colores || null,
+        presupuesto: pedido.presupuesto || null, tarjeta: pedido.tarjeta || null,
+        detalle: pedido.detalle || null, modo: pedido.modo || null,
+        direccion: pedido.direccion || null, fecha: pedido.fecha || null,
+        hora: pedido.hora || null, nombre: pedido.nombre || null,
+        telefono: pedido.telefono || null
       });
     } catch (e) { console.error("No se pudo guardar el pedido:", e); }
   }
