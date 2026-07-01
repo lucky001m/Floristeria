@@ -291,6 +291,30 @@
           <button class="btn-modal" onclick="cerrarModal()">¡Vamos a ver flores!</button>
         </div>
       </div>
+
+      <!-- Mi perfil -->
+      <div id="panelPerfil" style="display:none">
+        <div class="modal-header">
+          <span class="modal-icon">🌷</span>
+          <h2>Mi perfil</h2>
+          <p>Gestiona tus datos de envío.</p>
+        </div>
+        <form class="modal-form" onsubmit="return false">
+          <label>Correo electrónico
+            <input type="email" id="perfilEmail" disabled>
+          </label>
+          <label>Dirección de envío predeterminada
+            <textarea id="perfilDireccion" rows="3" placeholder="Calle, número, piso, CP y población"></textarea>
+          </label>
+          <p class="modal-error" id="perfilError"></p>
+          <p class="modal-ok" id="perfilOk"></p>
+          <button type="submit" class="btn-modal" id="perfilBtn" onclick="guardarPerfil()">Guardar cambios</button>
+        </form>
+        <div class="perfil-pago">
+          <h3>💳 Métodos de pago</h3>
+          <p>Próximamente podrás guardar aquí tu método de pago preferido, cuando activemos el pago online.</p>
+        </div>
+      </div>
     </div>
   </div>
 

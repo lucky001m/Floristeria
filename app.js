@@ -46,6 +46,7 @@ function cambiarPanel(nombre) {
   document.getElementById('panelLogin').style.display    = nombre === 'login'    ? '' : 'none';
   document.getElementById('panelRegistro').style.display = nombre === 'registro' ? '' : 'none';
   document.getElementById('panelExito').style.display    = nombre === 'exito'    ? '' : 'none';
+  document.getElementById('panelPerfil').style.display   = nombre === 'perfil'   ? '' : 'none';
 }
 
 function traducirErrorAuth(mensaje) {
@@ -106,8 +107,51 @@ async function registroExito() {
 
 function actualizarNavAuth() {
   const navAuth = document.querySelector('.nav-auth');
-  navAuth.innerHTML = `<span style="font-weight:700;color:var(--verde);font-size:.9rem">🌸 Mi cuenta</span>
+  navAuth.innerHTML = `<button class="btn-outline" onclick="abrirPerfil()">🌸 Mi cuenta</button>
     <button class="btn-outline" onclick="cerrarSesion()">Cerrar sesión</button>`;
+}
+
+async function abrirPerfil() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return;
+
+  document.getElementById('perfilEmail').value     = user.email;
+  document.getElementById('perfilDireccion').value = '';
+  document.getElementById('perfilError').textContent = '';
+  document.getElementById('perfilOk').textContent    = '';
+
+  const { data, error } = await supabaseClient
+    .from('perfiles')
+    .select('direccion_envio')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (!error && data) {
+    document.getElementById('perfilDireccion').value = data.direccion_envio || '';
+  }
+
+  abrirModal('perfil');
+}
+
+async function guardarPerfil() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return;
+
+  const direccion = document.getElementById('perfilDireccion').value.trim();
+  const errEl     = document.getElementById('perfilError');
+  const okEl      = document.getElementById('perfilOk');
+  const btn       = document.getElementById('perfilBtn');
+  errEl.textContent = '';
+  okEl.textContent  = '';
+  btn.disabled = true;
+
+  const { error } = await supabaseClient
+    .from('perfiles')
+    .upsert({ user_id: user.id, direccion_envio: direccion, updated_at: new Date().toISOString() });
+
+  btn.disabled = false;
+  if (error) { errEl.textContent = 'No se pudo guardar. Inténtalo de nuevo.'; return; }
+  okEl.textContent = '¡Guardado! 🌸';
 }
 
 async function cerrarSesion() {
@@ -150,6 +194,8 @@ window.loginExito     = loginExito;
 window.registroExito  = registroExito;
 window.cerrarSesion   = cerrarSesion;
 window.encargar       = encargar;
+window.abrirPerfil    = abrirPerfil;
+window.guardarPerfil  = guardarPerfil;
 
 /* ===== CHATBOT ===== */
 (function () {

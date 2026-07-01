@@ -263,6 +263,7 @@ serve(async (req) => {
   if (req.method === "POST") {
     try {
       const body   = await req.json();
+      console.log("Payload recibido:", JSON.stringify(body));
       const entry  = body.entry?.[0];
       const value  = entry?.changes?.[0]?.value;
       const msgs   = value?.messages;
