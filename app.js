@@ -201,7 +201,7 @@ window.guardarPerfil  = guardarPerfil;
 (function () {
   const CONFIG = {
     nombreTienda: "Floral Bloom",
-    whatsapp: "34685695303",
+    whatsapp: "34614386123",
     horario: { apertura: 10, cierre: 20 },
     diasCerrado: [0],
   };
