@@ -227,7 +227,7 @@ window.guardarPerfil  = guardarPerfil;
 /* ===== CHATBOT ===== */
 (function () {
   const CONFIG = {
-    nombreTienda: "Floral Bloom",
+    nombreTienda: "Floristería Chabe",
     whatsapp: "34614386123",
     horario: { apertura: 10, cierre: 20 },
     diasCerrado: [0],
