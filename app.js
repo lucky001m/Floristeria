@@ -473,12 +473,45 @@ window.guardarPerfil  = guardarPerfil;
     botDice(txt, () => {
       botDice("Para confirmarlo, envíamelo por WhatsApp y te respondo enseguida 🌷", () => {
         botonWhatsApp();
+        if (pedido.modo === "Recogida en tienda" && pedido.fechaISO && pedido.hora) {
+          body.appendChild(botonCalendario());
+        }
         const reiniciar = document.createElement("button");
         reiniciar.className = "flora-restart"; reiniciar.textContent = "↺ Empezar de nuevo";
         reiniciar.onclick = () => { body.innerHTML = ""; iniciar(); };
         body.appendChild(reiniciar); scrollAbajo();
       });
     });
+  }
+
+  function botonCalendario() {
+    const horaInicio = pedido.hora.replace(":", "");
+    const [h, m] = pedido.hora.split(":").map(Number);
+    const horaFin = `${String(h + 1).padStart(2, "0")}${String(m).padStart(2, "0")}`;
+    const fecha = pedido.fechaISO.replace(/-/g, "");
+
+    let detalle = `Recogida en Floristería Chabe (Calle Jesús y María 23, Madrid)`;
+    if (pedido.flores)      detalle += `\nFlores: ${pedido.flores}`;
+    if (pedido.colores)     detalle += `\nColores: ${pedido.colores}`;
+    if (pedido.presupuesto) detalle += `\nPresupuesto: ${pedido.presupuesto}`;
+    if (pedido.detalle)     detalle += `\nDetalle: ${pedido.detalle}`;
+    detalle += `\nCliente: ${pedido.nombre} · ${pedido.telefono}`;
+    detalle += `\nPago: en tienda`;
+
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: `🌸 Recogida ${pedido.nombre} – Floristería Chabe`,
+      dates: `${fecha}T${horaInicio}00/${fecha}T${horaFin}00`,
+      details: detalle,
+      location: "Calle Jesús y María 23, Madrid"
+    });
+
+    const a = document.createElement("a");
+    a.className = "flora-wasap-btn";
+    a.href = `https://calendar.google.com/calendar/render?${params.toString()}`;
+    a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = `📅 Añadir al calendario`;
+    return a;
   }
 
   function construirMensaje() {
