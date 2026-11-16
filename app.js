@@ -33,6 +33,13 @@ revealEls.forEach(el => revealObserver.observe(el));
 const overlay = document.getElementById('modalOverlay');
 let usuarioLogueado = false;
 
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    usuarioLogueado = true;
+    actualizarNavAuth();
+  }
+});
+
 function abrirModal(panel) {
   cambiarPanel(panel);
   overlay.classList.add('open');
@@ -59,71 +66,41 @@ function traducirErrorAuth(mensaje) {
 }
 
 async function loginExito() {
-  const email    = document.getElementById('loginEmail').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  const errEl    = document.getElementById('loginError');
-  const btn      = document.getElementById('loginBtn');
-  errEl.textContent = '';
-  btn.disabled = true;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-  btn.disabled = false;
-  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
-
-  usuarioLogueado = true;
-  actualizarNavAuth();
-  document.getElementById('exitoTitulo').textContent = '¡Bienvenida/o de vuelta! 🌷';
-  document.getElementById('exitoMsg').textContent    = 'Has iniciado sesión. Ahora pulsa "Encargar" en el ramo que quieras.';
-  cambiarPanel('exito');
-}
-
-async function recuperarPassword() {
-  const email = document.getElementById('recuperarEmail').value.trim();
-  const errEl = document.getElementById('recuperarError');
-  const btn   = document.getElementById('recuperarBtn');
+  const email = document.getElementById('loginEmail').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn   = document.getElementById('loginBtn');
   errEl.textContent = '';
   if (!email) { errEl.textContent = 'Escribe tu correo electrónico.'; return; }
   btn.disabled = true;
 
-  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: window.location.origin }
   });
 
   btn.disabled = false;
   if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
 
-  document.getElementById('exitoTitulo').textContent = '¡Correo enviado! 📧';
-  document.getElementById('exitoMsg').textContent    = 'Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.';
-  cambiarPanel('exito');
+  cambiarPanel('recuperar');
 }
 
 async function registroExito() {
-  const nombre   = document.getElementById('registroNombre').value.trim();
-  const email    = document.getElementById('registroEmail').value.trim();
-  const password = document.getElementById('registroPassword').value;
-  const errEl    = document.getElementById('registroError');
-  const btn      = document.getElementById('registroBtn');
+  const nombre = document.getElementById('registroNombre').value.trim();
+  const email  = document.getElementById('registroEmail').value.trim();
+  const errEl  = document.getElementById('registroError');
+  const btn    = document.getElementById('registroBtn');
   errEl.textContent = '';
   btn.disabled = true;
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email, password,
-    options: { data: { full_name: nombre } }
+  const { data, error } = await supabaseClient.auth.signInWithOtp({
+    email,
+    options: { data: { full_name: nombre }, emailRedirectTo: window.location.origin }
   });
 
   btn.disabled = false;
   if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
 
-  document.getElementById('exitoTitulo').textContent = '¡Cuenta creada! 🎉';
-  if (data.session) {
-    usuarioLogueado = true;
-    actualizarNavAuth();
-    document.getElementById('exitoMsg').textContent = 'Bienvenida/o a Floral Bloom. Ahora pulsa "Encargar" en el ramo que quieras.';
-  } else {
-    document.getElementById('exitoMsg').textContent = 'Te hemos enviado un correo para confirmar tu cuenta. Confírmalo y después inicia sesión.';
-  }
-  cambiarPanel('exito');
+  cambiarPanel('recuperar');
 }
 
 function actualizarNavAuth() {
