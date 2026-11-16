@@ -43,10 +43,11 @@ function cerrarModal() {
   document.body.style.overflow = '';
 }
 function cambiarPanel(nombre) {
-  document.getElementById('panelLogin').style.display    = nombre === 'login'    ? '' : 'none';
-  document.getElementById('panelRegistro').style.display = nombre === 'registro' ? '' : 'none';
-  document.getElementById('panelExito').style.display    = nombre === 'exito'    ? '' : 'none';
-  document.getElementById('panelPerfil').style.display   = nombre === 'perfil'   ? '' : 'none';
+  document.getElementById('panelLogin').style.display      = nombre === 'login'      ? '' : 'none';
+  document.getElementById('panelRegistro').style.display   = nombre === 'registro'   ? '' : 'none';
+  document.getElementById('panelExito').style.display      = nombre === 'exito'      ? '' : 'none';
+  document.getElementById('panelPerfil').style.display     = nombre === 'perfil'     ? '' : 'none';
+  document.getElementById('panelRecuperar').style.display  = nombre === 'recuperar'  ? '' : 'none';
 }
 
 function traducirErrorAuth(mensaje) {
@@ -74,6 +75,26 @@ async function loginExito() {
   actualizarNavAuth();
   document.getElementById('exitoTitulo').textContent = '¡Bienvenida/o de vuelta! 🌷';
   document.getElementById('exitoMsg').textContent    = 'Has iniciado sesión. Ahora pulsa "Encargar" en el ramo que quieras.';
+  cambiarPanel('exito');
+}
+
+async function recuperarPassword() {
+  const email = document.getElementById('recuperarEmail').value.trim();
+  const errEl = document.getElementById('recuperarError');
+  const btn   = document.getElementById('recuperarBtn');
+  errEl.textContent = '';
+  if (!email) { errEl.textContent = 'Escribe tu correo electrónico.'; return; }
+  btn.disabled = true;
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
+
+  btn.disabled = false;
+  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
+
+  document.getElementById('exitoTitulo').textContent = '¡Correo enviado! 📧';
+  document.getElementById('exitoMsg').textContent    = 'Revisa tu bandeja de entrada y sigue el enlace para crear una nueva contraseña.';
   cambiarPanel('exito');
 }
 

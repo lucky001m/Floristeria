@@ -256,7 +256,25 @@
           <p class="modal-error" id="loginError"></p>
           <button type="submit" class="btn-modal" id="loginBtn" onclick="loginExito()">Entrar</button>
         </form>
+        <p class="modal-switch"><button onclick="cambiarPanel('recuperar')">¿Olvidaste tu contraseña?</button></p>
         <p class="modal-switch">¿No tienes cuenta? <button onclick="cambiarPanel('registro')">Regístrate aquí</button></p>
+      </div>
+
+      <!-- Recuperar contraseña -->
+      <div id="panelRecuperar" style="display:none">
+        <div class="modal-header">
+          <span class="modal-icon">🔑</span>
+          <h2>Recuperar contraseña</h2>
+          <p>Te enviamos un enlace a tu correo para crear una nueva contraseña.</p>
+        </div>
+        <form class="modal-form" onsubmit="return false">
+          <label>Correo electrónico
+            <input type="email" id="recuperarEmail" placeholder="tu@email.com" required>
+          </label>
+          <p class="modal-error" id="recuperarError"></p>
+          <button type="submit" class="btn-modal" id="recuperarBtn" onclick="recuperarPassword()">Enviar enlace</button>
+        </form>
+        <p class="modal-switch">¿Recuerdas la contraseña? <button onclick="cambiarPanel('login')">Volver al inicio de sesión</button></p>
       </div>
 
       <!-- Registro -->
