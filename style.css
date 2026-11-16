@@ -323,14 +323,21 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .red-icon.tiktok { background: #f0e8ff; color: #6d28d9; }
 .red-icon.tiktok:hover { background: #1a1a2e; color: #fff; }
 
-.mapa-placeholder {
-  background: var(--verde-palido);
-  border-radius: 20px; aspect-ratio: 4/3;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
-  border: 2px dashed var(--borde);
-  font-size: 3.5rem;
+.mapa-link {
+  display: block; position: relative; border-radius: 16px; overflow: hidden;
+  text-decoration: none; cursor: pointer;
 }
-.mapa-placeholder p { font-size: .95rem; color: var(--texto-suave); text-align: center; line-height: 1.5; }
+.mapa-link iframe { display: block; }
+.mapa-overlay {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 1.2rem; background: linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 50%);
+  opacity: 0; transition: opacity .25s;
+}
+.mapa-link:hover .mapa-overlay { opacity: 1; }
+.mapa-overlay span {
+  background: var(--verde); color: #fff; padding: .5rem 1.2rem;
+  border-radius: 50px; font-size: .9rem; font-weight: 600;
+}
 
 /* ===== FOOTER ===== */
 .footer {
