@@ -57,6 +57,8 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 }
 .nav-links a:hover { color: var(--verde); }
 
+.nav-auth-mobile { display: none; }
+
 .nav-auth {
   margin-left: auto; display: flex; gap: .7rem; align-items: center;
 }
@@ -561,10 +563,9 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
     padding: 1.5rem 2rem; border-bottom: 1px solid var(--borde);
     z-index: 899;
   }
-  .nav-auth.open {
-    display: flex; flex-direction: column;
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  }
+  .nav-auth-mobile { display: flex; flex-direction: column; gap: .6rem; padding-top: .5rem; border-top: 1px solid var(--borde); }
+  .nav-auth-mobile .btn-outline,
+  .nav-auth-mobile .btn-solid { width: 100%; text-align: center; }
   .contacto-inner { grid-template-columns: 1fr; }
   .flora-chat { right: 0; left: 0; bottom: 0; width: 100%; max-width: 100%; height: 88vh; max-height: 88vh; border-radius: 20px 20px 0 0; }
   .flora-toggle { right: 16px; bottom: 16px; }
