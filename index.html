@@ -303,24 +303,30 @@
       <!-- Mi perfil -->
       <div id="panelPerfil" style="display:none">
         <div class="modal-header">
-          <span class="modal-icon">🌷</span>
+          <span class="modal-icon">🌸</span>
           <h2>Mi perfil</h2>
-          <p>Gestiona tus datos de envío.</p>
+          <p id="perfilBienvenida"></p>
         </div>
         <form class="modal-form" onsubmit="return false">
+          <label>Nombre completo
+            <input type="text" id="perfilNombre" placeholder="Tu nombre">
+          </label>
           <label>Correo electrónico
             <input type="email" id="perfilEmail" disabled>
           </label>
-          <label>Dirección de envío predeterminada
-            <textarea id="perfilDireccion" rows="3" placeholder="Calle, número, piso, CP y población"></textarea>
+          <label>Teléfono
+            <input type="tel" id="perfilTelefono" placeholder="+34 600 000 000">
+          </label>
+          <label>Dirección de envío
+            <textarea id="perfilDireccion" rows="2" placeholder="Calle, número, piso, CP y población"></textarea>
           </label>
           <p class="modal-error" id="perfilError"></p>
           <p class="modal-ok" id="perfilOk"></p>
           <button type="submit" class="btn-modal" id="perfilBtn" onclick="guardarPerfil()">Guardar cambios</button>
         </form>
-        <div class="perfil-pago">
-          <h3>💳 Métodos de pago</h3>
-          <p>Próximamente podrás guardar aquí tu método de pago preferido, cuando activemos el pago online.</p>
+        <div class="perfil-pedidos">
+          <h3>📦 Mis pedidos</h3>
+          <div id="perfilPedidosList"><p class="perfil-vacio">Aún no tienes pedidos.</p></div>
         </div>
       </div>
     </div>

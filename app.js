@@ -113,19 +113,45 @@ async function abrirPerfil() {
   const { data: { user } } = await supabaseClient.auth.getUser();
   if (!user) return;
 
-  document.getElementById('perfilEmail').value     = user.email;
-  document.getElementById('perfilDireccion').value = '';
+  document.getElementById('perfilEmail').value       = user.email;
   document.getElementById('perfilError').textContent = '';
   document.getElementById('perfilOk').textContent    = '';
 
-  const { data, error } = await supabaseClient
+  const nombre = user.user_metadata?.full_name || '';
+  document.getElementById('perfilBienvenida').textContent = nombre ? `Hola, ${nombre} 👋` : 'Gestiona tus datos personales.';
+
+  const { data } = await supabaseClient
     .from('perfiles')
-    .select('direccion_envio')
+    .select('nombre, telefono, direccion_envio')
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (!error && data) {
+  if (data) {
+    document.getElementById('perfilNombre').value    = data.nombre || nombre;
+    document.getElementById('perfilTelefono').value  = data.telefono || '';
     document.getElementById('perfilDireccion').value = data.direccion_envio || '';
+  } else {
+    document.getElementById('perfilNombre').value    = nombre;
+    document.getElementById('perfilTelefono').value  = '';
+    document.getElementById('perfilDireccion').value = '';
+  }
+
+  // Cargar pedidos
+  const { data: pedidos } = await supabaseClient
+    .from('pedidos')
+    .select('created_at, producto, estado')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  const lista = document.getElementById('perfilPedidosList');
+  if (pedidos && pedidos.length > 0) {
+    lista.innerHTML = pedidos.map(p => {
+      const fecha = new Date(p.created_at).toLocaleDateString('es-ES');
+      return `<div class="perfil-pedido-item"><span>🌷 ${p.producto || 'Pedido'}</span><span class="perfil-pedido-fecha">${fecha}</span><span class="perfil-pedido-estado">${p.estado || 'En proceso'}</span></div>`;
+    }).join('');
+  } else {
+    lista.innerHTML = '<p class="perfil-vacio">Aún no tienes pedidos.</p>';
   }
 
   abrirModal('perfil');
@@ -135,6 +161,8 @@ async function guardarPerfil() {
   const { data: { user } } = await supabaseClient.auth.getUser();
   if (!user) return;
 
+  const nombre    = document.getElementById('perfilNombre').value.trim();
+  const telefono  = document.getElementById('perfilTelefono').value.trim();
   const direccion = document.getElementById('perfilDireccion').value.trim();
   const errEl     = document.getElementById('perfilError');
   const okEl      = document.getElementById('perfilOk');
@@ -145,11 +173,12 @@ async function guardarPerfil() {
 
   const { error } = await supabaseClient
     .from('perfiles')
-    .upsert({ user_id: user.id, direccion_envio: direccion, updated_at: new Date().toISOString() });
+    .upsert({ user_id: user.id, nombre, telefono, direccion_envio: direccion, updated_at: new Date().toISOString() });
 
   btn.disabled = false;
   if (error) { errEl.textContent = 'No se pudo guardar. Inténtalo de nuevo.'; return; }
   okEl.textContent = '¡Guardado! 🌸';
+  document.getElementById('perfilBienvenida').textContent = nombre ? `Hola, ${nombre} 👋` : 'Gestiona tus datos personales.';
 }
 
 async function cerrarSesion() {
