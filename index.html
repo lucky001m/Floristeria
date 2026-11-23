@@ -20,15 +20,7 @@
       <li><a href="#galeria">Galería</a></li>
       <li><a href="#ramos">Ramos</a></li>
       <li><a href="#contacto">Contacto</a></li>
-      <li class="nav-auth-mobile">
-        <button class="btn-outline" onclick="abrirModal('login')">Iniciar sesión</button>
-        <button class="btn-solid" onclick="abrirModal('registro')">Registrarse</button>
-      </li>
     </ul>
-    <div class="nav-auth">
-      <button class="btn-outline" onclick="abrirModal('login')">Iniciar sesión</button>
-      <button class="btn-solid" onclick="abrirModal('registro')">Registrarse</button>
-    </div>
     <button class="nav-burger" id="burger" aria-label="Menú">☰</button>
   </nav>
 
@@ -224,100 +216,6 @@
     </div>
   </footer>
 
-  <!-- ===== MODAL AUTH ===== -->
-  <div class="modal-overlay" id="modalOverlay" onclick="cerrarModal()">
-    <div class="modal" onclick="event.stopPropagation()">
-      <button class="modal-close" onclick="cerrarModal()">×</button>
-
-      <!-- Login -->
-      <div id="panelLogin">
-        <div class="modal-header">
-          <span class="modal-icon">🌷</span>
-          <h2>Iniciar sesión</h2>
-          <p>Escribe tu correo y te mandamos un enlace para entrar al instante, sin contraseña.</p>
-        </div>
-        <form class="modal-form" onsubmit="return false">
-          <label>Correo electrónico
-            <input type="email" id="loginEmail" placeholder="tu@email.com" required>
-          </label>
-          <p class="modal-error" id="loginError"></p>
-          <button type="submit" class="btn-modal" id="loginBtn" onclick="loginExito()">Enviar enlace</button>
-        </form>
-        <p class="modal-switch">¿No tienes cuenta? <button onclick="cambiarPanel('registro')">Regístrate aquí</button></p>
-      </div>
-
-      <!-- Panel enlace enviado -->
-      <div id="panelRecuperar" style="display:none">
-        <div class="modal-header">
-          <span class="modal-icon">📧</span>
-          <h2>¡Enlace enviado!</h2>
-          <p>Revisa tu correo y haz clic en el enlace para entrar. Puedes cerrar esta ventana.</p>
-        </div>
-        <button class="btn-modal" onclick="cerrarModal()">Cerrar</button>
-      </div>
-
-      <!-- Registro -->
-      <div id="panelRegistro" style="display:none">
-        <div class="modal-header">
-          <span class="modal-icon">🌸</span>
-          <h2>Únete a Floristería Chabe</h2>
-          <p>Crea tu cuenta y empieza a encargar ramos únicos.</p>
-        </div>
-        <form class="modal-form" onsubmit="return false">
-          <label>Nombre completo
-            <input type="text" id="registroNombre" placeholder="Ana García" required>
-          </label>
-          <label>Correo electrónico
-            <input type="email" id="registroEmail" placeholder="tu@email.com" required>
-          </label>
-          <p class="modal-error" id="registroError"></p>
-          <button type="submit" class="btn-modal" id="registroBtn" onclick="registroExito()">Crear cuenta</button>
-        </form>
-        <p class="modal-switch">¿Ya tienes cuenta? <button onclick="cambiarPanel('login')">Inicia sesión</button></p>
-      </div>
-
-      <!-- Éxito -->
-      <div id="panelExito" style="display:none">
-        <div class="modal-header exito">
-          <span class="modal-icon">🎉</span>
-          <h2 id="exitoTitulo">¡Bienvenida/o!</h2>
-          <p id="exitoMsg">Has iniciado sesión correctamente.</p>
-          <button class="btn-modal" onclick="cerrarModal()">¡Vamos a ver flores!</button>
-        </div>
-      </div>
-
-      <!-- Mi perfil -->
-      <div id="panelPerfil" style="display:none">
-        <div class="modal-header">
-          <span class="modal-icon">🌸</span>
-          <h2>Mi perfil</h2>
-          <p id="perfilBienvenida"></p>
-        </div>
-        <form class="modal-form" onsubmit="return false">
-          <label>Nombre completo
-            <input type="text" id="perfilNombre" placeholder="Tu nombre">
-          </label>
-          <label>Correo electrónico
-            <input type="email" id="perfilEmail" disabled>
-          </label>
-          <label>Teléfono
-            <input type="tel" id="perfilTelefono" placeholder="+34 600 000 000">
-          </label>
-          <label>Dirección de envío
-            <textarea id="perfilDireccion" rows="2" placeholder="Calle, número, piso, CP y población"></textarea>
-          </label>
-          <p class="modal-error" id="perfilError"></p>
-          <p class="modal-ok" id="perfilOk"></p>
-          <button type="submit" class="btn-modal" id="perfilBtn" onclick="guardarPerfil()">Guardar cambios</button>
-        </form>
-        <div class="perfil-pedidos">
-          <h3>📦 Mis pedidos</h3>
-          <div id="perfilPedidosList"><p class="perfil-vacio">Aún no tienes pedidos.</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ===== CHATBOT (integrado del archivo proporcionado) ===== -->
   <button class="flora-toggle" id="floraToggle" aria-label="Abrir chat de la floristería">
     🌷<span class="flora-badge" id="floraBadge">1</span>
@@ -336,7 +234,6 @@
     <div class="flora-footer">Pedido seguro · se confirma por WhatsApp</div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>

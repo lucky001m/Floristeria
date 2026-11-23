@@ -1,8 +1,3 @@
-/* ===== SUPABASE ===== */
-const SUPABASE_URL = "https://tdhwfyiwwwiymurkshlm.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkaHdmeWl3d3dpeW11cmtzaGxtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NzE4NTUsImV4cCI6MjA5ODI0Nzg1NX0.30ZNz9DrD3yVDNIkG58PCfkdNxUa54xjUkbn-XNs_98";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
 /* ===== NAVBAR scroll ===== */
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
@@ -29,200 +24,10 @@ const revealObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.12 });
 revealEls.forEach(el => revealObserver.observe(el));
 
-/* ===== MODAL AUTH (Supabase Auth) ===== */
-const overlay = document.getElementById('modalOverlay');
-let usuarioLogueado = false;
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    usuarioLogueado = true;
-    actualizarNavAuth();
-  }
-});
-
-function abrirModal(panel) {
-  cambiarPanel(panel);
-  overlay.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-function cerrarModal() {
-  overlay.classList.remove('open');
-  document.body.style.overflow = '';
-}
-function cambiarPanel(nombre) {
-  document.getElementById('panelLogin').style.display      = nombre === 'login'      ? '' : 'none';
-  document.getElementById('panelRegistro').style.display   = nombre === 'registro'   ? '' : 'none';
-  document.getElementById('panelExito').style.display      = nombre === 'exito'      ? '' : 'none';
-  document.getElementById('panelPerfil').style.display     = nombre === 'perfil'     ? '' : 'none';
-  document.getElementById('panelRecuperar').style.display  = nombre === 'recuperar'  ? '' : 'none';
-}
-
-function traducirErrorAuth(mensaje) {
-  if (/Invalid login credentials/i.test(mensaje)) return 'Correo o contraseña incorrectos.';
-  if (/User already registered/i.test(mensaje))   return 'Ya existe una cuenta con ese correo.';
-  if (/Password should be at least/i.test(mensaje)) return 'La contraseña debe tener al menos 8 caracteres.';
-  if (/Unable to validate email address/i.test(mensaje)) return 'Ese correo no es válido.';
-  return 'Algo ha ido mal. Inténtalo de nuevo.';
-}
-
-async function loginExito() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const errEl = document.getElementById('loginError');
-  const btn   = document.getElementById('loginBtn');
-  errEl.textContent = '';
-  if (!email) { errEl.textContent = 'Escribe tu correo electrónico.'; return; }
-  btn.disabled = true;
-
-  const { error } = await supabaseClient.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.origin }
-  });
-
-  btn.disabled = false;
-  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
-
-  cambiarPanel('recuperar');
-}
-
-async function registroExito() {
-  const nombre = document.getElementById('registroNombre').value.trim();
-  const email  = document.getElementById('registroEmail').value.trim();
-  const errEl  = document.getElementById('registroError');
-  const btn    = document.getElementById('registroBtn');
-  errEl.textContent = '';
-  btn.disabled = true;
-
-  const { data, error } = await supabaseClient.auth.signInWithOtp({
-    email,
-    options: { data: { full_name: nombre }, emailRedirectTo: window.location.origin }
-  });
-
-  btn.disabled = false;
-  if (error) { errEl.textContent = traducirErrorAuth(error.message); return; }
-
-  cambiarPanel('recuperar');
-}
-
-function actualizarNavAuth() {
-  const navAuth = document.querySelector('.nav-auth');
-  navAuth.innerHTML = `<button class="btn-outline" onclick="abrirPerfil()">🌸 Mi cuenta</button>
-    <button class="btn-outline" onclick="cerrarSesion()">Cerrar sesión</button>`;
-}
-
-async function abrirPerfil() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return;
-
-  document.getElementById('perfilEmail').value       = user.email;
-  document.getElementById('perfilError').textContent = '';
-  document.getElementById('perfilOk').textContent    = '';
-
-  const nombre = user.user_metadata?.full_name || '';
-  document.getElementById('perfilBienvenida').textContent = nombre ? `Hola, ${nombre} 👋` : 'Gestiona tus datos personales.';
-
-  const { data } = await supabaseClient
-    .from('perfiles')
-    .select('nombre, telefono, direccion_envio')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (data) {
-    document.getElementById('perfilNombre').value    = data.nombre || nombre;
-    document.getElementById('perfilTelefono').value  = data.telefono || '';
-    document.getElementById('perfilDireccion').value = data.direccion_envio || '';
-  } else {
-    document.getElementById('perfilNombre').value    = nombre;
-    document.getElementById('perfilTelefono').value  = '';
-    document.getElementById('perfilDireccion').value = '';
-  }
-
-  // Cargar pedidos
-  const { data: pedidos } = await supabaseClient
-    .from('pedidos')
-    .select('created_at, producto, estado')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(5);
-
-  const lista = document.getElementById('perfilPedidosList');
-  if (pedidos && pedidos.length > 0) {
-    lista.innerHTML = pedidos.map(p => {
-      const fecha = new Date(p.created_at).toLocaleDateString('es-ES');
-      return `<div class="perfil-pedido-item"><span>🌷 ${p.producto || 'Pedido'}</span><span class="perfil-pedido-fecha">${fecha}</span><span class="perfil-pedido-estado">${p.estado || 'En proceso'}</span></div>`;
-    }).join('');
-  } else {
-    lista.innerHTML = '<p class="perfil-vacio">Aún no tienes pedidos.</p>';
-  }
-
-  abrirModal('perfil');
-}
-
-async function guardarPerfil() {
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  if (!user) return;
-
-  const nombre    = document.getElementById('perfilNombre').value.trim();
-  const telefono  = document.getElementById('perfilTelefono').value.trim();
-  const direccion = document.getElementById('perfilDireccion').value.trim();
-  const errEl     = document.getElementById('perfilError');
-  const okEl      = document.getElementById('perfilOk');
-  const btn       = document.getElementById('perfilBtn');
-  errEl.textContent = '';
-  okEl.textContent  = '';
-  btn.disabled = true;
-
-  const { error } = await supabaseClient
-    .from('perfiles')
-    .upsert({ user_id: user.id, nombre, telefono, direccion_envio: direccion, updated_at: new Date().toISOString() });
-
-  btn.disabled = false;
-  if (error) { errEl.textContent = 'No se pudo guardar. Inténtalo de nuevo.'; return; }
-  okEl.textContent = '¡Guardado! 🌸';
-  document.getElementById('perfilBienvenida').textContent = nombre ? `Hola, ${nombre} 👋` : 'Gestiona tus datos personales.';
-}
-
-async function cerrarSesion() {
-  await supabaseClient.auth.signOut();
-  usuarioLogueado = false;
-  const navAuth = document.querySelector('.nav-auth');
-  navAuth.innerHTML = `<button class="btn-outline" onclick="abrirModal('login')">Iniciar sesión</button>
-    <button class="btn-solid" onclick="abrirModal('registro')">Registrarse</button>`;
-}
-
-/* Restaura la sesión si ya había una activa (recarga de página) */
-supabaseClient.auth.getSession().then(({ data }) => {
-  if (data.session) {
-    usuarioLogueado = true;
-    actualizarNavAuth();
-  }
-});
-
 function encargar() {
-  if (usuarioLogueado) {
-    // Abre el chatbot directamente
-    cerrarModal();
-    const floraToggle = document.getElementById('floraToggle');
-    floraToggle.click();
-  } else {
-    abrirModal('login');
-  }
+  document.getElementById('floraToggle').click();
 }
-
-/* cerrar modal con Escape */
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') cerrarModal();
-});
-
-/* exponer funciones globales al HTML inline */
-window.abrirModal     = abrirModal;
-window.cerrarModal    = cerrarModal;
-window.cambiarPanel   = cambiarPanel;
-window.loginExito     = loginExito;
-window.registroExito  = registroExito;
-window.cerrarSesion   = cerrarSesion;
-window.encargar       = encargar;
-window.abrirPerfil    = abrirPerfil;
-window.guardarPerfil  = guardarPerfil;
+window.encargar = encargar;
 
 /* ===== CHATBOT ===== */
 (function () {
@@ -440,22 +245,7 @@ window.guardarPerfil  = guardarPerfil;
     });
   }
 
-  async function guardarPedido() {
-    try {
-      await supabaseClient.from("pedidos").insert({
-        tipo: pedido.tipo || null, ocasion: pedido.ocasion || null,
-        flores: pedido.flores || null, colores: pedido.colores || null,
-        presupuesto: pedido.presupuesto || null, tarjeta: pedido.tarjeta || null,
-        detalle: pedido.detalle || null, modo: pedido.modo || null,
-        direccion: pedido.direccion || null, fecha: pedido.fecha || null,
-        hora: pedido.hora || null, nombre: pedido.nombre || null,
-        telefono: pedido.telefono || null
-      });
-    } catch (e) { console.error("No se pudo guardar el pedido:", e); }
-  }
-
   function resumen() {
-    guardarPedido();
     let txt = "¡Genial! Este es tu resumen 👇<br><br>";
     txt += `<b>${pedido.tipo}</b><br>`;
     if (pedido.ocasion)    txt += `🎀 Ocasión: ${pedido.ocasion}<br>`;
@@ -490,7 +280,7 @@ window.guardarPerfil  = guardarPerfil;
     const horaFin = `${String(h + 1).padStart(2, "0")}${String(m).padStart(2, "0")}`;
     const fecha = pedido.fechaISO.replace(/-/g, "");
 
-    let detalle = `Recogida en Floristería Chabe (Calle Jesús y María 23, Madrid)`;
+    let detalle = `Recogida en Floristería Chabe (Calle Monegros 10 local 14, Galería Alimentaria Pryconsa, Zaragoza)`;
     if (pedido.flores)      detalle += `\nFlores: ${pedido.flores}`;
     if (pedido.colores)     detalle += `\nColores: ${pedido.colores}`;
     if (pedido.presupuesto) detalle += `\nPresupuesto: ${pedido.presupuesto}`;
@@ -503,7 +293,7 @@ window.guardarPerfil  = guardarPerfil;
       text: `🌸 Recogida ${pedido.nombre} – Floristería Chabe`,
       dates: `${fecha}T${horaInicio}00/${fecha}T${horaFin}00`,
       details: detalle,
-      location: "Calle Jesús y María 23, Madrid"
+      location: "Calle Monegros 10 local 14, Zaragoza"
     });
 
     const a = document.createElement("a");
