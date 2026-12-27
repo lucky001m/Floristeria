@@ -280,7 +280,7 @@ window.encargar = encargar;
     const horaFin = `${String(h + 1).padStart(2, "0")}${String(m).padStart(2, "0")}`;
     const fecha = pedido.fechaISO.replace(/-/g, "");
 
-    let detalle = `Recogida en Floristería Chabe (Calle Monegros 10 local 14, Galería Alimentaria Pryconsa, Zaragoza)`;
+    let detalle = `Recogida en Floristería Chabe (Calle Monegros 10 local 14, Galería Alimentaria Pryconsa, Leganés (Madrid))`;
     if (pedido.flores)      detalle += `\nFlores: ${pedido.flores}`;
     if (pedido.colores)     detalle += `\nColores: ${pedido.colores}`;
     if (pedido.presupuesto) detalle += `\nPresupuesto: ${pedido.presupuesto}`;
@@ -293,7 +293,7 @@ window.encargar = encargar;
       text: `🌸 Recogida ${pedido.nombre} – Floristería Chabe`,
       dates: `${fecha}T${horaInicio}00/${fecha}T${horaFin}00`,
       details: detalle,
-      location: "Calle Monegros 10 local 14, Zaragoza"
+      location: "Calle Monegros 10 local 14, Leganés, Madrid"
     });
 
     const a = document.createElement("a");
